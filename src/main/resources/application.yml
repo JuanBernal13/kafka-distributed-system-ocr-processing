@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: distributed-ocr
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/ocr}
+    username: ${SPRING_DATASOURCE_USERNAME:ocr}
+    password: ${SPRING_DATASOURCE_PASSWORD:ocr}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+    listener:
+      ack-mode: record
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 26MB
+
+server:
+  port: 8080
+  error:
+    include-message: always
+
+app:
+  s3:
+    endpoint: ${S3_ENDPOINT:http://localhost:4566}
+    region: ${S3_REGION:us-east-1}
+    bucket: ${S3_BUCKET:ocr-pdfs}
+    access-key: ${S3_ACCESS_KEY:test}
+    secret-key: ${S3_SECRET_KEY:test}
+  tesseract-cmd: ${TESSERACT_CMD:tesseract}
+  tesseract-lang: ${TESSERACT_LANG:spa+eng}
+  worker:
+    enabled: ${WORKER_ENABLED:true}
+    group: ${WORKER_GROUP:ocr-workers}
+    pages-group: ${PAGE_WORKER_GROUP:ocr-page-workers}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
